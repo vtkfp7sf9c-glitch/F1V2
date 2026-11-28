@@ -72,6 +72,24 @@ export function StarIcon({ size = 18, filled = false }: IconProps & { filled?: b
   );
 }
 
+export function ChatIcon({ size = 22 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z" />
+      <path d="M8.5 10.5h7M8.5 13.5h4" />
+    </svg>
+  );
+}
+
+export function SendIcon({ size = 18 }: IconProps) {
+  return (
+    <svg {...base(size)}>
+      <path d="M22 2L11 13" />
+      <path d="M22 2l-7 20-4-9-9-4 20-7z" />
+    </svg>
+  );
+}
+
 export function BackIcon({ size = 20 }: IconProps) {
   return (
     <svg {...base(size)}>

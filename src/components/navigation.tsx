@@ -1,16 +1,17 @@
 // Navigation par onglets : barre horizontale en haut sur desktop, barre
 // fixe en bas de l'écran sur mobile (gérée en CSS via media query).
 
-import { CalendarIcon, FlagIcon, HelmetIcon, TrophyIcon } from './icons';
+import { CalendarIcon, ChatIcon, FlagIcon, HelmetIcon, TrophyIcon } from './icons';
 import { useApp } from '../state/AppContext';
 
-export type Tab = 'calendrier' | 'classements' | 'resultats' | 'pilotes';
+export type Tab = 'calendrier' | 'classements' | 'resultats' | 'pilotes' | 'chat';
 
 export const TABS: Array<{ id: Tab; label: string; icon: (p: { size?: number }) => React.ReactNode }> = [
   { id: 'calendrier', label: 'Calendrier', icon: (p) => <CalendarIcon {...p} /> },
   { id: 'classements', label: 'Classements', icon: (p) => <TrophyIcon {...p} /> },
   { id: 'resultats', label: 'Résultats', icon: (p) => <FlagIcon {...p} /> },
   { id: 'pilotes', label: 'Pilotes', icon: (p) => <HelmetIcon {...p} /> },
+  { id: 'chat', label: 'Chat IA', icon: (p) => <ChatIcon {...p} /> },
 ];
 
 export function SeasonSelector() {

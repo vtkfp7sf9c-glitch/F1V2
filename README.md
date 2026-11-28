@@ -1,8 +1,11 @@
 # F1 Tracker 🏁
 
-Application web de suivi de la **Formule 1**, 100 % client (aucun backend) : le
-navigateur appelle directement l'API gratuite **[Jolpica-F1](https://api.jolpi.ca/docs/)**,
-successeur d'Ergast, sans clé API (données depuis 1950).
+Application web de suivi de la **Formule 1** : le navigateur appelle directement
+l'API gratuite **[Jolpica-F1](https://api.jolpi.ca/docs/)** (successeur d'Ergast, sans
+clé API, données depuis 1950). Un onglet **Chat IA** dialogue avec le modèle
+**`mistral-small-latest`** via le SDK TypeScript officiel
+[`@mistralai/mistralai`](https://github.com/mistralai/client-ts) — la clé
+`MISTRAL_API_KEY` reste **côté serveur** (voir [Chat IA (Mistral)](#chat-ia-mistral)).
 
 ## Fonctionnalités
 
@@ -45,8 +48,43 @@ npm run preview    # sert dist/ localement → http://localhost:4173
 ```
 
 Hébergement statique : tout le contenu de `dist/` peut être déployé tel quel
-(GitHub Pages, Netlify, Vercel...). Les appels API se font directement depuis le
-navigateur, aucune configuration serveur n'est nécessaire.
+(GitHub Pages, Netlify, Vercel...). Les appels à l'API Jolpica-F1 se font directement
+depuis le navigateur, aucune configuration serveur n'est nécessaire pour les données F1.
+
+## Chat IA (Mistral)
+
+L'onglet **Chat IA** envoie la conversation au endpoint local `POST /api/chat`,
+exposé par un plugin Vite côté serveur (`server/mistral-chat.ts`) qui appelle
+l'API Mistral avec le **SDK TypeScript officiel** `@mistralai/mistralai` et le
+modèle **`mistral-small-latest`**.
+
+La clé **`MISTRAL_API_KEY` ne quitte jamais le serveur** : elle est lue depuis
+l'environnement / `.env` uniquement par le processus Node (aucun préfixe `VITE_`,
+aucun import depuis `src/`, `.env` ignoré par git). Le navigateur n'envoie que
+les messages en JSON.
+
+### Installation et exécution en local
+
+Prérequis : Node.js ≥ 18 et une clé API Mistral
+([console.mistral.ai](https://console.mistral.ai/), section « API keys »).
+
+```bash
+cp .env.example .env        # puis renseigner MISTRAL_API_KEY=... dans .env
+npm install                 # installe les dépendances, dont @mistralai/mistralai
+npm run dev                 # http://localhost:5173 → onglet « Chat IA »
+```
+
+Le chat fonctionne aussi sur le build de production servi en local :
+
+```bash
+npm run build               # génère dist/ (tsc + vite build)
+npm run preview             # http://localhost:4173 — /api/chat y est aussi servi
+```
+
+> Déploiement statique (GitHub Pages, Netlify, Vercel…) : les données F1 restent
+> 100 % client, mais l'onglet Chat IA nécessite de faire tourner le endpoint
+> `/api/chat` sur un petit serveur Node (la clé API ne doit jamais être embarquée
+> dans le bundle client).
 
 ## Structure du projet
 
@@ -79,6 +117,7 @@ f1-tracker/
         ├── RaceDetail.tsx        #   résultat, grille, qualifs, pit stops
         ├── DriversView.tsx       #   grille des pilotes
         ├── DriverDetail.tsx      #   fiche pilote + stats saison
+        ├── ChatView.tsx          #   onglet chat IA (bulles + formulaire)
         ├── Countdown.tsx, RaceCard.tsx, badges.tsx, Skeleton.tsx,
         ├── ErrorState.tsx, icons.tsx
 ```
@@ -100,6 +139,9 @@ Pour activer les données live :
 - [Jolpica-F1](https://api.jolpi.ca/docs/) (Ergast-compatible) : calendriers,
   résultats, classements, qualifications, tours rapides, pit stops — sans clé API.
 - [Wikipédia](https://en.wikipedia.org/w/api.php) : photos des pilotes (CORS ouvert).
+- [Mistral AI](https://docs.mistral.ai/) (`mistral-small-latest`, via `@mistralai/mistralai`)
+  : onglet Chat IA, appelé uniquement depuis le serveur local (`/api/chat`).
 
 Les favoris et la saison sélectionnée sont stockés localement dans le navigateur
-(`localStorage`) ; aucune donnée personnelle n'est transmise à un serveur.
+(`localStorage`) ; aucune donnée personnelle n'est transmise à un serveur, et la
+clé `MISTRAL_API_KEY` n'est jamais exposée au navigateur.
